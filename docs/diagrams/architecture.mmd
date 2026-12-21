@@ -1,0 +1,51 @@
+flowchart TB
+    subgraph CLIENT["Клієнт — браузер"]
+        SPA["React SPA<br/>Vite · React Router · Recharts<br/>(сторінки студента, викладача, адміністратора)"]
+    end
+    subgraph SERVER["Сервер застосунку — FastAPI + Uvicorn"]
+        direction TB
+        API["REST-контролери (routers)<br/>auth · catalog · learning · student · teacher · admin"]
+        SEC["Безпека<br/>JWT · PBKDF2 · ролі"]
+        SCH["Pydantic-схеми<br/>валідація запитів"]
+        subgraph SVC["Сервісний шар"]
+            FAC["LearningFacade «Facade»"]
+            TS["TeacherService"]
+        end
+        subgraph PAT["Доменна логіка — GoF-патерни"]
+            STR["Strategy<br/>ціни · оцінювання · рекомендації"]
+            ST["State<br/>запис на курс"]
+            CMP["Composite<br/>структура курсу"]
+            BLD["Builder · Factory Method"]
+            OBS["Observer<br/>EventBus"]
+            PRX["Proxy<br/>доступ до уроків"]
+            TPL["Template Method<br/>звіти"]
+        end
+        subgraph DAL["Доступ до даних"]
+            REP["Repositories"]
+            ORM["SQLAlchemy 2.0 ORM<br/>Database «Singleton»"]
+        end
+    end
+    DB[("SQLite / PostgreSQL")]
+    MEDIA[/"media/ — відеолекції"/]
+    SPA -- "HTTP/JSON  /api/*" --> API
+    SPA -- "/media/*.mp4" --> MEDIA
+    API --> SEC
+    API --> SCH
+    API --> FAC
+    API --> TS
+    API --> TPL
+    FAC --> STR & ST & CMP & OBS & PRX
+    TS --> BLD & OBS
+    FAC --> REP
+    TS --> REP
+    REP --> ORM --> DB
+    style FAC fill:#FCA5A5
+    style STR fill:#93C5FD
+    style ST fill:#C4B5FD
+    style CMP fill:#5EEAD4
+    style BLD fill:#FDBA74
+    style OBS fill:#86EFAC
+    style PRX fill:#D1D5DB
+    style TPL fill:#FDE68A
+    style ORM fill:#F9A8D4
+    style SPA fill:#EEF2FF

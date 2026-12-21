@@ -1,0 +1,94 @@
+erDiagram
+    users ||--o{ courses : "викладає"
+    categories ||--o{ courses : "містить"
+    courses ||--|{ modules : ""
+    modules ||--o{ lessons : ""
+    lessons ||--o{ questions : ""
+    questions ||--|{ answer_options : ""
+    users ||--o{ enrollments : ""
+    courses ||--o{ enrollments : ""
+    enrollments ||--o{ lesson_progress : ""
+    lessons ||--o{ lesson_progress : ""
+    enrollments ||--o| certificates : ""
+    users ||--o{ test_attempts : ""
+    lessons ||--o{ test_attempts : ""
+    users ||--o{ reviews : ""
+    courses ||--o{ reviews : ""
+    users ||--o{ payments : ""
+    courses ||--o{ payments : ""
+    users ||--o{ notifications : ""
+    users { int id PK
+        string email UK
+        string full_name
+        string password_hash
+        string role
+        text bio
+        bool is_active }
+    categories { int id PK
+        string name UK
+        string slug UK }
+    courses { int id PK
+        string title
+        string level
+        float price
+        string status
+        int category_id FK
+        int teacher_id FK }
+    modules { int id PK
+        int course_id FK
+        string title
+        int position }
+    lessons { int id PK
+        int module_id FK
+        string kind
+        text content
+        string video_url
+        int duration_min
+        bool is_preview }
+    questions { int id PK
+        int lesson_id FK
+        text text
+        string qtype
+        int points
+        string correct_text }
+    answer_options { int id PK
+        int question_id FK
+        string text
+        bool is_correct }
+    enrollments { int id PK
+        int user_id FK
+        int course_id FK
+        string status
+        float price_paid
+        datetime completed_at }
+    lesson_progress { int id PK
+        int enrollment_id FK
+        int lesson_id FK }
+    test_attempts { int id PK
+        int user_id FK
+        int lesson_id FK
+        float score
+        bool passed
+        string status
+        json answers }
+    certificates { int id PK
+        string number UK
+        int enrollment_id FK
+        float final_score }
+    reviews { int id PK
+        int user_id FK
+        int course_id FK
+        int rating }
+    payments { int id PK
+        int user_id FK
+        int course_id FK
+        float amount
+        string strategy }
+    promo_codes { int id PK
+        string code UK
+        int discount_percent
+        int used_count }
+    notifications { int id PK
+        int user_id FK
+        string title
+        bool is_read }

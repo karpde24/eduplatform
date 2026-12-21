@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor U as Студент
+    participant F as LearningFacade
+    participant G as QuizGrader
+    participant S as GradingStrategy
+    participant C as CourseComposite «Composite»
+    participant ST as EnrollmentContext «State»
+    participant B as EventBus
+    U->>F: submit_quiz(lesson, answers)
+    F->>G: grade(questions, answers)
+    loop для кожного питання
+        G->>S: grade(question, answer)
+        S-->>G: GradeResult
+    end
+    G-->>F: score, max_score, needs_review
+    alt є відкриті відповіді без точного збігу
+        F->>B: publish(QUIZ_SUBMITTED, needs_review)
+        Note right of B: викладач отримує сповіщення «на перевірку»
+    else бал ≥ 60 %
+        F->>F: complete_lesson()
+        F->>C: is_completed(progress)?
+        opt усі уроки пройдено
+            F->>ST: complete()
+            ST->>ST: Active → Completed
+            F->>F: створити Certificate
+            F->>B: publish(CERTIFICATE_ISSUED)
+        end
+    end
+    F-->>U: результат тесту та прогрес

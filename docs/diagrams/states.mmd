@@ -1,0 +1,10 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Active : enroll()
+    Active --> Completed : complete() [усі уроки пройдено] / видати сертифікат
+    Active --> Cancelled : cancel()
+    Cancelled --> Active : reactivate() — повторний запис
+    Completed --> [*]
+    Active : ActiveState — навчається (can_learn = true)
+    Completed : CompletedState — завершено (матеріали доступні)
+    Cancelled : CancelledState — скасовано (can_learn = false)

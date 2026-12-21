@@ -1,0 +1,26 @@
+sequenceDiagram
+    actor U as Студент
+    participant UI as React SPA
+    participant R as learning router
+    participant F as LearningFacade «Facade»
+    participant P as PricingContext «Strategy»
+    participant ER as EnrollmentRepository
+    participant B as EventBus «Observer»
+    participant N as NotificationObserver
+    participant DB as БД
+    U->>UI: «Оплатити та записатися» (промокод)
+    UI->>R: POST /api/courses/{id}/enroll
+    R->>F: enroll(user, course_id, promo)
+    F->>P: quote(course, user, promo)
+    P->>P: candidate_strategies() → Regular, PromoCode, Loyalty
+    P-->>F: найвигідніша PriceQuote
+    F->>DB: INSERT payments
+    F->>ER: add(Enrollment)
+    ER->>DB: INSERT enrollments
+    F->>B: publish(COURSE_ENROLLED)
+    B->>N: update(event)
+    N->>DB: INSERT notifications (студенту й викладачу)
+    F->>DB: COMMIT
+    F-->>R: Enrollment
+    R-->>UI: 201 Created (JSON)
+    UI-->>U: перехід до навчання
